@@ -17,6 +17,9 @@
 
   const P = { speed: 1.4, density: 25, size: 1.3, curve: 1.35, tilt: 0.24, glow: 0.75, sun: 0.5 };
   const BG = '#1A1114', FG = [236, 236, 241], AC = [196, 106, 117];
+  // Sun travels left → right along the rim, then restarts. speed in rad/s along the arc
+  // (dot rotation is 0.07 rad/s); span = half-angle of the sweep; fade = edge fade width.
+  const SUN = { speed: 0.12, span: 0.85, fade: 0.2 };
   const CLIP = { insetX: 84, insetB: 100, radius: 10, expand: 750, refWidth: 1440 };
   const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 
@@ -52,11 +55,13 @@
       ctx.stroke();
     }
 
-    const ang = -Math.PI / 2 - 0.55 + Math.sin(t * 0.03) * 0.04;
+    const a = reduced ? -0.55 : -SUN.span + (t * SUN.speed) % (2 * SUN.span);
+    const fade = Math.min(1, Math.max(0, (SUN.span - Math.abs(a)) / SUN.fade));
+    const ang = -Math.PI / 2 + a;
     const sx = cx + R * Math.cos(ang), sy = cy + R * Math.sin(ang);
     const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, W * 0.18 * P.sun);
-    g.addColorStop(0, rgba(FG, 0.9 * P.sun));
-    g.addColorStop(0.15, rgba(AC, 0.35 * P.sun));
+    g.addColorStop(0, rgba(FG, 0.9 * P.sun * fade));
+    g.addColorStop(0.15, rgba(AC, 0.35 * P.sun * fade));
     g.addColorStop(1, rgba(AC, 0));
     ctx.globalCompositeOperation = 'lighter';
     ctx.fillStyle = g;
