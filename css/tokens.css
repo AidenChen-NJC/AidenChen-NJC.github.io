@@ -459,6 +459,10 @@ body.ready .theme-toggle { opacity: 1; visibility: visible; }
 }
 @media (max-width: 720px) {
   .hero-statement { padding: 96px 24px 32px; }
+  /* Locked 2026-11-28 from sandbox/mobile-horizon-size.html; 500px = CLIP_M.expand in hero-horizon.js */
+  .hero-card-sticky { height: 72vh; }
+  .hero-card-stage { height: calc(72vh + 500px); }
+  .hero-cover { margin-top: -35vh; }
 }
 
 .sr-only {

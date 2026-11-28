@@ -2,7 +2,7 @@
  * Project Hub — home hero card: dotted horizon.
  * Values locked 2026-11-28 from sandbox/home-hero.html.
  *  - Canvas: limb of a large dotted sphere, slow rotation, rim glow, sun flare.
- *  - Card: clip-path inset opens to full-bleed over the first 750px of scroll
+ *  - Card: clip-path inset opens to full-bleed over the first 750px of scroll (500px at ≤720px)
  *    (ease-out cubic). Insets scale down with viewport width.
  * Rendering pauses when the card is off-screen or the tab is hidden.
  */
@@ -23,8 +23,11 @@
   // step size and timing; fwdSpeed scales forward steps only (back keeps stepDur); couple ties brightness to speed. Waits pause after each pass.
   // Locked 2026-11-28 from sandbox/sun-sweep.html (step mode).
   const SUN = { fwd: 0.06, pBack: 0.5, back: 0.8, stepDur: 2, fwdSpeed: 0.8, hold: 0, jitter: 0.7, span: 0.74, fade: 0.1, pause: 0.5, couple: 1 };
-  const HORIZON = { landscape: 0.5, portrait: 0.79 };
+  const HORIZON = { landscape: 0.5, portrait: 0.61 };
   const CLIP = { insetX: 84, insetB: 100, radius: 10, expand: 750, refWidth: 1440 };
+  // ≤720px: fixed px, locked 2026-11-28 from sandbox/mobile-horizon-size.html. expand must match tokens.css.
+  const CLIP_M = { insetX: 24, insetB: 26, expand: 500 };
+  const mobile = matchMedia('(max-width: 720px)');
   const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 
   let W = 0, H = 0, t = 0, last = 0, raf = 0, visible = true;
@@ -139,11 +142,13 @@
 
   function clip() {
     if (reduced) { card.style.clipPath = ''; return; }
-    const p = Math.min(1, Math.max(0, window.scrollY / CLIP.expand));
+    const m = mobile.matches;
+    const p = Math.min(1, Math.max(0, window.scrollY / (m ? CLIP_M.expand : CLIP.expand)));
     const k = Math.pow(1 - p, 3);
     const s = Math.min(1, window.innerWidth / CLIP.refWidth);
+    const ix = m ? CLIP_M.insetX : CLIP.insetX * s, ib = m ? CLIP_M.insetB : CLIP.insetB * s;
     card.style.clipPath =
-      `inset(0px ${(CLIP.insetX * s * k).toFixed(2)}px ${(CLIP.insetB * s * k).toFixed(2)}px round ${(CLIP.radius * k).toFixed(2)}px)`;
+      `inset(0px ${(ix * k).toFixed(2)}px ${(ib * k).toFixed(2)}px round ${(CLIP.radius * k).toFixed(2)}px)`;
   }
 
   new ResizeObserver(resize).observe(card);
