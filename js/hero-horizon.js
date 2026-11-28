@@ -15,7 +15,7 @@
   const ctx = cv.getContext('2d');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const P = { speed: 0.9, density: 25, size: 1.3, curve: 1.35, tilt: 0.24, glow: 0.75, sun: 0.51 };
+  const P = { speed: 0.9, density: 25, size: 1.3, curve: 1.35, tilt: 0.24, glow: 0.75, sun: 0.51, halo: 0.7 };
   const BG = '#1A1114', FG = [236, 236, 241], AC = [196, 106, 117];
   // Sun travels left → right along the rim ("erratic forward movement"): average pass passSec,
   // speed driven by smooth noise (erratic = swing, retreat = how far it may slide back,
@@ -76,7 +76,7 @@
     const fade = Math.min(1, Math.max(0, (SUN.span - Math.abs(a)) / SUN.fade)) * k;
     const ang = -Math.PI / 2 + a;
     const sx = cx + R * Math.cos(ang), sy = cy + R * Math.sin(ang);
-    const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, W * 0.18 * P.sun);
+    const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, W * 0.18 * P.sun * P.halo);
     g.addColorStop(0, rgba(FG, 0.9 * P.sun * fade));
     g.addColorStop(0.15, rgba(AC, 0.35 * P.sun * fade));
     g.addColorStop(1, rgba(AC, 0));
