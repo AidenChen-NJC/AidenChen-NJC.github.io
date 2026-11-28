@@ -15,14 +15,14 @@
   const ctx = cv.getContext('2d');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const P = { speed: 0.9, density: 25, size: 1.3, curve: 1.35, tilt: 0.24, glow: 0.75, sun: 0.75, halo: 0.39 };
+  const P = { speed: 0.9, density: 25, size: 1.3, curve: 1.35, tilt: 0.24, glow: 0.75, sun: 0.75, halo: 0.234 };
   const BG = '#1A1114', FG = [236, 236, 241], AC = [196, 106, 117];
   // Sun travels left → right along the rim in steps ("erratic forward movement"):
   // each step moves fwd (fraction of the arc) over stepDur s with ease-in-out, holds hold s,
   // and with probability pBack is followed by a slide back of back × that step. jitter randomises
-  // step size and timing; couple ties brightness to speed. Waits pause after each pass.
+  // step size and timing; fwdSpeed scales forward steps only (back keeps stepDur); couple ties brightness to speed. Waits pause after each pass.
   // Locked 2026-11-28 from sandbox/sun-sweep.html (step mode).
-  const SUN = { fwd: 0.06, pBack: 0.5, back: 0.8, stepDur: 2, hold: 0, jitter: 0.7, span: 0.74, fade: 0.1, pause: 0.5, couple: 1 };
+  const SUN = { fwd: 0.06, pBack: 0.5, back: 0.8, stepDur: 2, fwdSpeed: 0.8, hold: 0, jitter: 0.7, span: 0.74, fade: 0.1, pause: 0.5, couple: 1 };
   const HORIZON = { landscape: 0.5, portrait: 0.79 };
   const CLIP = { insetX: 84, insetB: 100, radius: 10, expand: 750, refWidth: 1440 };
   const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -35,15 +35,16 @@
   const jit = () => 1 + SUN.jitter * (Math.random() * 2 - 1);
 
   function planStep() {
-    let to;
+    let to, base = SUN.stepDur;
     if (sun.back) { to = Math.max(0, sun.x - SUN.back * sun.lastFwd); sun.back = false; }
     else {
       sun.lastFwd = Math.max(0.005, SUN.fwd * jit());
       to = sun.x + sun.lastFwd;
+      base = SUN.stepDur / SUN.fwdSpeed;
       sun.back = Math.random() < SUN.pBack;
     }
     Object.assign(sun, { phase: 'move', from: sun.x, to, t0: t,
-      dur: Math.max(0.15, SUN.stepDur * (1 + 0.5 * SUN.jitter * (Math.random() * 2 - 1))) });
+      dur: Math.max(0.15, base * (1 + 0.5 * SUN.jitter * (Math.random() * 2 - 1))) });
   }
 
   function stepSun() {
