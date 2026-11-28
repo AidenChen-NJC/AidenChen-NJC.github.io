@@ -15,29 +15,51 @@
   const ctx = cv.getContext('2d');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const P = { speed: 0.9, density: 25, size: 1.3, curve: 1.35, tilt: 0.24, glow: 0.75, sun: 0.51, halo: 0.7 };
+  const P = { speed: 0.9, density: 25, size: 1.3, curve: 1.35, tilt: 0.24, glow: 0.75, sun: 0.75, halo: 0.39 };
   const BG = '#1A1114', FG = [236, 236, 241], AC = [196, 106, 117];
-  // Sun travels left → right along the rim ("erratic forward movement"): average pass passSec,
-  // speed driven by smooth noise (erratic = swing, retreat = how far it may slide back,
-  // rhythm = noise frequency in Hz, couple = brightness following speed). Waits pause, restarts.
-  // Locked 2026-11-28 from sandbox/sun-sweep.html.
-  const SUN = { passSec: 40, span: 0.74, fade: 0.1, pause: 0.5, erratic: 0.84, retreat: 0.78, rhythm: 0.5, couple: 0.76 };
+  // Sun travels left → right along the rim in steps ("erratic forward movement"):
+  // each step moves fwd (fraction of the arc) over stepDur s with ease-in-out, holds hold s,
+  // and with probability pBack is followed by a slide back of back × that step. jitter randomises
+  // step size and timing; couple ties brightness to speed. Waits pause after each pass.
+  // Locked 2026-11-28 from sandbox/sun-sweep.html (step mode).
+  const SUN = { fwd: 0.06, pBack: 0.6, back: 1.2, stepDur: 2, hold: 0.4, jitter: 0.7, span: 0.74, fade: 0.1, pause: 0.5, couple: 1 };
   const HORIZON = { landscape: 0.5, portrait: 0.79 };
   const CLIP = { insetX: 84, insetB: 100, radius: 10, expand: 750, refWidth: 1440 };
   const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 
   let W = 0, H = 0, t = 0, last = 0, raf = 0, visible = true;
-  const sun = { p: 0, wait: 0, vr: 1 };
+  const sun = { x: 0, v: 0, phase: 'hold', from: 0, to: 0, t0: 0, dur: 1, until: 0, lastFwd: 0, back: false };
+  const ease = u => u * u * u * (u * (u * 6 - 15) + 10);
+  const dease = u => 30 * u * u * (1 - u) * (1 - u);
+  const jit = () => 1 + SUN.jitter * (Math.random() * 2 - 1);
 
-  const hash = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; };
-  const vnoise = x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hash(i) * (1 - u) + hash(i + 1) * u; };
+  function planStep() {
+    let to;
+    if (sun.back) { to = Math.max(0, sun.x - SUN.back * sun.lastFwd); sun.back = false; }
+    else {
+      sun.lastFwd = Math.max(0.005, SUN.fwd * jit());
+      to = sun.x + sun.lastFwd;
+      sun.back = Math.random() < SUN.pBack;
+    }
+    Object.assign(sun, { phase: 'move', from: sun.x, to, t0: t,
+      dur: Math.max(0.15, SUN.stepDur * (1 + 0.5 * SUN.jitter * (Math.random() * 2 - 1))) });
+  }
 
-  function stepSun(dt) {
-    const n = 0.7 * vnoise(t * SUN.rhythm) + 0.3 * vnoise(t * SUN.rhythm * 2.3 + 17.3);
-    sun.vr = Math.max(-0.8 * SUN.retreat, 1 + 1.8 * SUN.erratic * n);
-    if (sun.wait > 0) { sun.wait -= dt; if (sun.wait <= 0) sun.p = 0; return; }
-    sun.p = Math.max(0, sun.p + dt * sun.vr / SUN.passSec);
-    if (sun.p >= 1) { sun.p = 1; sun.wait = Math.max(1e-6, SUN.pause); }
+  function stepSun() {
+    if (sun.phase === 'wait') {
+      if (t >= sun.until) { Object.assign(sun, { x: 0, back: false }); planStep(); }
+      return;
+    }
+    if (sun.phase === 'hold') { sun.v = 0; if (t >= sun.until) planStep(); return; }
+    const u = (t - sun.t0) / sun.dur;
+    if (u < 1) {
+      sun.x = sun.from + (sun.to - sun.from) * ease(u);
+      sun.v = (sun.to - sun.from) * dease(u) / sun.dur;
+    } else {
+      sun.x = sun.to; sun.v = 0;
+      Object.assign(sun, { phase: 'hold', until: t + SUN.hold * jit() });
+    }
+    if (sun.x >= 1) Object.assign(sun, { phase: 'wait', until: t + SUN.pause, x: 1, v: 0 });
   }
 
   function draw() {
@@ -70,14 +92,15 @@
       ctx.stroke();
     }
 
-    if (!reduced && sun.wait > 0) return;
-    const a = reduced ? -0.55 : -SUN.span + 2 * SUN.span * sun.p;
-    const k = reduced ? 1 : Math.min(1.7, Math.max(0.35, 1 + SUN.couple * 0.6 * (sun.vr - 1)));
+    if (!reduced && sun.phase === 'wait') return;
+    const a = reduced ? -0.55 : -SUN.span + 2 * SUN.span * sun.x;
+    const vn = Math.max(-1, Math.min(1, sun.v / (SUN.fwd * 1.875 / SUN.stepDur)));
+    const k = reduced ? 1 : Math.min(1.6, Math.max(0.35, 1 + SUN.couple * 0.6 * vn));
     const fade = Math.min(1, Math.max(0, (SUN.span - Math.abs(a)) / SUN.fade)) * k;
     const ang = -Math.PI / 2 + a;
     const sx = cx + R * Math.cos(ang), sy = cy + R * Math.sin(ang);
     const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, W * 0.18 * P.sun * P.halo);
-    g.addColorStop(0, rgba(FG, 0.9 * P.sun * fade));
+    g.addColorStop(0, rgba(FG, Math.min(1, 0.9 * P.sun * fade)));
     g.addColorStop(0.15, rgba(AC, 0.35 * P.sun * fade));
     g.addColorStop(1, rgba(AC, 0));
     ctx.globalCompositeOperation = 'lighter';
@@ -101,7 +124,7 @@
     const dt = Math.min(0.05, (now - last) / 1000);
     t += dt;
     last = now;
-    stepSun(dt);
+    stepSun();
     draw();
     if (visible && !document.hidden) raf = requestAnimationFrame(loop);
   }
