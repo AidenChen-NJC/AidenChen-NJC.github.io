@@ -17,14 +17,28 @@
 
   const P = { speed: 0.9, density: 25, size: 1.3, curve: 1.35, tilt: 0.24, glow: 0.75, sun: 0.51 };
   const BG = '#1A1114', FG = [236, 236, 241], AC = [196, 106, 117];
-  // Sun travels left → right along the rim in passSec, waits pause, restarts.
-  // span = half-angle of the sweep (radians); fade = edge fade width. Locked 2026-11-28 from sandbox/sun-sweep.html.
-  const SUN = { passSec: 40, span: 0.74, fade: 0.1, pause: 0.5 };
+  // Sun travels left → right along the rim ("erratic forward movement"): average pass passSec,
+  // speed driven by smooth noise (erratic = swing, retreat = how far it may slide back,
+  // rhythm = noise frequency in Hz, couple = brightness following speed). Waits pause, restarts.
+  // Locked 2026-11-28 from sandbox/sun-sweep.html.
+  const SUN = { passSec: 40, span: 0.74, fade: 0.1, pause: 0.5, erratic: 0.84, retreat: 0.78, rhythm: 0.5, couple: 0.76 };
   const HORIZON = { landscape: 0.5, portrait: 0.79 };
   const CLIP = { insetX: 84, insetB: 100, radius: 10, expand: 750, refWidth: 1440 };
   const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 
   let W = 0, H = 0, t = 0, last = 0, raf = 0, visible = true;
+  const sun = { p: 0, wait: 0, vr: 1 };
+
+  const hash = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; };
+  const vnoise = x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hash(i) * (1 - u) + hash(i + 1) * u; };
+
+  function stepSun(dt) {
+    const n = 0.7 * vnoise(t * SUN.rhythm) + 0.3 * vnoise(t * SUN.rhythm * 2.3 + 17.3);
+    sun.vr = Math.max(-0.8 * SUN.retreat, 1 + 1.8 * SUN.erratic * n);
+    if (sun.wait > 0) { sun.wait -= dt; if (sun.wait <= 0) sun.p = 0; return; }
+    sun.p = Math.max(0, sun.p + dt * sun.vr / SUN.passSec);
+    if (sun.p >= 1) { sun.p = 1; sun.wait = Math.max(1e-6, SUN.pause); }
+  }
 
   function draw() {
     ctx.fillStyle = BG;
@@ -56,10 +70,10 @@
       ctx.stroke();
     }
 
-    const ph = t % (SUN.passSec + SUN.pause);
-    if (!reduced && ph > SUN.passSec) return;
-    const a = reduced ? -0.55 : -SUN.span + 2 * SUN.span * (ph / SUN.passSec);
-    const fade = Math.min(1, Math.max(0, (SUN.span - Math.abs(a)) / SUN.fade));
+    if (!reduced && sun.wait > 0) return;
+    const a = reduced ? -0.55 : -SUN.span + 2 * SUN.span * sun.p;
+    const k = reduced ? 1 : Math.min(1.7, Math.max(0.35, 1 + SUN.couple * 0.6 * (sun.vr - 1)));
+    const fade = Math.min(1, Math.max(0, (SUN.span - Math.abs(a)) / SUN.fade)) * k;
     const ang = -Math.PI / 2 + a;
     const sx = cx + R * Math.cos(ang), sy = cy + R * Math.sin(ang);
     const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, W * 0.18 * P.sun);
@@ -84,8 +98,10 @@
 
   function loop(now) {
     raf = 0;
-    t += Math.min(0.05, (now - last) / 1000);
+    const dt = Math.min(0.05, (now - last) / 1000);
+    t += dt;
     last = now;
+    stepSun(dt);
     draw();
     if (visible && !document.hidden) raf = requestAnimationFrame(loop);
   }
