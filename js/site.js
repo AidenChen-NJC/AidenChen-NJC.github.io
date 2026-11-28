@@ -11,7 +11,6 @@
   'use strict';
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const isMobile = matchMedia('(max-width: 768px)').matches;
 
   /* === Preloader === */
   (async function gate() {
@@ -42,31 +41,6 @@
     if (progress) progress.style.setProperty('--p', p.toFixed(4));
   }
 
-  /* === Projects horizontal pin-scroll === */
-  const projPin = document.querySelector('.proj-pin');
-  const projTrack = projPin ? projPin.querySelector('.proj-track') : null;
-  const projBar = projPin ? projPin.querySelector('.proj-progress-bar') : null;
-  const projNum = projPin ? projPin.querySelector('.proj-progress-num') : null;
-  const projCardCount = projTrack ? projTrack.children.length : 0;
-
-  function updateProjPin() {
-    if (!projPin || !projTrack || reduced || isMobile) return;
-    const r = projPin.getBoundingClientRect();
-    const runway = r.height - window.innerHeight;
-    const p = runway > 0 ? Math.max(0, Math.min(1, -r.top / runway)) : 0;
-
-    const distance = projTrack.scrollWidth - window.innerWidth;
-    if (distance > 0) {
-      projTrack.style.transform = `translate3d(${(-p * distance).toFixed(2)}px, 0, 0)`;
-    }
-
-    if (projBar) projBar.style.width = (p * 100).toFixed(2) + '%';
-    if (projNum && projCardCount > 0) {
-      const idx = Math.min(projCardCount, Math.floor(p * projCardCount) + 1);
-      projNum.textContent = String(idx).padStart(2, '0');
-    }
-  }
-
   /* === RAF-batched scroll handler === */
   let scrollRaf = 0;
   function onScroll() {
@@ -74,7 +48,6 @@
     scrollRaf = requestAnimationFrame(() => {
       scrollRaf = 0;
       updateProgress();
-      updateProjPin();
     });
   }
   onScroll();
