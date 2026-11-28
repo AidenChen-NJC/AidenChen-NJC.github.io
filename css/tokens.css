@@ -730,6 +730,7 @@ article:has(> .prose-essay) {
   margin-bottom: 2em;
   max-width: 60ch;
 }
+.prose-essay > blockquote:first-child { margin-top: 0; }
 .prose-essay blockquote p { margin: 0; }
 .prose-essay code {
   font-family: 'JetBrains Mono', ui-monospace, monospace;
