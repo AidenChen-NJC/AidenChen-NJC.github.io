@@ -49,7 +49,6 @@
 <body>
   <div class="preload" id="preload"><span class="preload__dot"></span></div>
 
-  <div id="bg-shader" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
 
   <div class="progress"></div>
@@ -65,39 +64,25 @@
   </button>
 
   <main class="relative z-10">
-    <!-- =================== HERO — SVG text + perspective dolly =================== -->
-    <section class="hero-zoom" aria-label="hero">
-      <div class="hero-pin">
-        <h1 class="sr-only">I'm Aiden Chen. Born in 2004. I build things and write about what I learn along the way.</h1>
+    <!-- =================== HERO — statement + horizon card =================== -->
+    <section class="hero-statement" aria-label="intro">
+      <h1><span class="name">Aiden Chen</span> <span class="rest">build, learn, think, and express</span></h1>
+    </section>
 
-        <div class="hero-stage" aria-hidden="true">
-          <svg class="hero-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet">
-            <defs>
-              <filter id="hero-chroma" x="-5%" y="-5%" width="110%" height="110%">
-                <feOffset in="SourceGraphic" dx="0" dy="0" result="rsrc"/>
-                <feOffset in="SourceGraphic" dx="0" dy="0" result="bsrc"/>
-                <feColorMatrix in="rsrc" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="rOnly"/>
-                <feColorMatrix in="bsrc" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="bOnly"/>
-                <feBlend in="rOnly" in2="bOnly" mode="screen" result="rb"/>
-                <feBlend in="rb" in2="SourceGraphic" mode="normal"/>
-              </filter>
-            </defs>
-            <g class="hero-svg-g">
-              <text class="hero-svg-text" x="800" y="320" text-anchor="middle">I'm Aiden Chen</text>
-              <text class="hero-svg-text hero-svg-italic" x="800" y="500" text-anchor="middle" style="font-size: 120px">Born in 2004</text>
-              <text class="hero-svg-text" x="800" y="680" text-anchor="middle" style="font-size: 56px">I build things and write about what I learn along the way.</text>
-            </g>
-          </svg>
+    <section class="hero-card-stage" aria-hidden="true">
+      <div class="hero-card-sticky">
+        <div class="hero-card" id="hero-card">
+          <canvas id="hero-horizon"></canvas>
+          <div class="hero-card-grain"></div>
         </div>
-
-        <div class="hero-vignette" aria-hidden="true"></div>
       </div>
     </section>
 
     <!-- =================== WRITING — Aceternity dim-siblings =================== -->
-    <section id="writing" class="post-zoom mx-auto max-w-4xl px-6 md:px-8 pt-32 pb-24 md:pl-28">
+    <div class="hero-cover">
+    <section id="writing" class="mx-auto max-w-4xl px-6 md:px-8 pt-32 pb-24 md:pl-28">
       <div class="reveal mb-8 px-1 flex items-end justify-between gap-4 flex-wrap">
-        <h2 class="serif text-4xl md:text-5xl">Sometimes I write what I <span class="serif-i" style="color: var(--burgundy-soft);">learn</span>.</h2>
+        <h2 class="serif text-4xl md:text-5xl">Essays</h2>
         <div class="lang-switch" role="group" aria-label="Language">
           <button type="button" data-lang-set="en">EN</button>
           <button type="button" data-lang-set="zh">中文</button>
@@ -186,16 +171,14 @@
         </a>
       </div>
     </section>
+    </div>
 
     <!-- =================== PRODUCT INTRO — product section header =================== -->
     <section id="intro" class="relative px-6 pt-32 pb-24 md:pl-28">
       <div class="reveal max-w-3xl mx-auto">
         <h2 class="serif text-4xl md:text-6xl leading-[1.05]">
-          I build tools that <span class="serif-i text-white/85">respect your attention</span>.
+          Builds
         </h2>
-        <p class="mt-7 text-white/65 text-lg leading-relaxed">
-          All vibe coded. Check it out and love to hear your feedbacks.
-        </p>
       </div>
     </section>
 
@@ -251,7 +234,7 @@
     </footer>
   </main>
 
-  <script type="module" src="/js/shader-bg.js"></script>
+  <script src="/js/hero-horizon.js"></script>
   <script src="/js/site.js"></script>
 </body>
 </html>

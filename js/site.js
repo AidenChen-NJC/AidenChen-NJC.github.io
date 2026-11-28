@@ -4,7 +4,7 @@
  *  - Preloader (fonts + window load gate)
  *  - Reveal-on-scroll
  *  - Top scroll progress bar
- *  - Hero scroll-zoom (Apple camera-through-letters)
+ *  - Article contents (side list / top bar) + previous/next
  *  - Projects horizontal pin-scroll
  */
 (function() {
@@ -26,9 +26,6 @@
     });
   })();
 
-  /* Background shader: see js/shader-bg.js (Paper Shaders MeshGradient).
-   * It self-mounts to #bg-shader and self-pauses when tab is hidden. */
-
   /* === Reveal on scroll === */
   const revealIO = new IntersectionObserver(entries => {
     entries.forEach(en => {
@@ -43,57 +40,6 @@
     const max = document.documentElement.scrollHeight - window.innerHeight;
     const p = max > 0 ? (window.scrollY / max) : 0;
     if (progress) progress.style.setProperty('--p', p.toFixed(4));
-  }
-
-  /* === Hero scroll-zoom — SVG text + perspective dolly + motion blur + vignette === */
-  const heroZoom = document.querySelector('.hero-zoom');
-  const heroStage = heroZoom ? heroZoom.querySelector('.hero-stage') : null;
-  const heroVignette = heroZoom ? heroZoom.querySelector('.hero-vignette') : null;
-  const heroEyebrow = heroZoom ? heroZoom.querySelector('.hero-eyebrow') : null;
-  const heroSub = heroZoom ? heroZoom.querySelector('.hero-sub') : null;
-  const postZoom = document.querySelector('.post-zoom');
-
-  // Perspective dolly math: apparent_scale = P / (P - Z) ; P=1400 here.
-  // Z ramps 0 → 1320, so apparent scale ramps 1 → ~17.5x but non-linearly (slow start, fast finish).
-  const HERO_P = 1400;
-  const HERO_Z_MAX = 1320;
-
-  function updateHeroZoom() {
-    if (!heroZoom || !heroStage || reduced) return;
-    const r = heroZoom.getBoundingClientRect();
-    const runway = r.height - window.innerHeight;
-    const p = runway > 0 ? Math.max(0, Math.min(1, -r.top / runway)) : 0;
-
-    const tz = p * HERO_Z_MAX;
-
-    // Motion blur: 0 → peak ~6px around p=0.55, back toward 0 at fade-out
-    const blurPeak = 6;
-    const blur = p < 0.55
-      ? (p / 0.55) * blurPeak
-      : Math.max(0, blurPeak * (1 - (p - 0.55) / 0.35));
-
-    // Opacity: stays 1 until 0.72, fades to 0 by 0.92
-    const opacity = p < 0.72 ? 1 : Math.max(0, 1 - (p - 0.72) / 0.20);
-
-    heroStage.style.transform = `translate3d(0,0,${tz.toFixed(1)}px)`;
-    heroStage.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : '';
-    heroStage.style.opacity = opacity.toFixed(3);
-
-    // Vignette: starts at p=0.3, peaks ~0.8
-    if (heroVignette) {
-      const vRamp = Math.max(0, Math.min(1, (p - 0.3) / 0.5));
-      heroVignette.style.opacity = vRamp.toFixed(3);
-    }
-
-    // Eyebrow + scroll cue fade out by p=0.3
-    if (heroEyebrow) heroEyebrow.style.opacity = Math.max(0, 1 - p / 0.3).toFixed(3);
-    if (heroSub) heroSub.style.opacity = Math.max(0, 1 - p / 0.2).toFixed(3);
-
-    // Light the post-zoom intro once the camera passes through
-    if (postZoom) {
-      if (p > 0.7) postZoom.classList.add('lit');
-      else postZoom.classList.remove('lit');
-    }
   }
 
   /* === Projects horizontal pin-scroll === */
@@ -128,7 +74,6 @@
     scrollRaf = requestAnimationFrame(() => {
       scrollRaf = 0;
       updateProgress();
-      updateHeroZoom();
       updateProjPin();
     });
   }
@@ -179,6 +124,99 @@
       const lang = b.getAttribute('data-lang-set');
       document.documentElement.setAttribute('data-lang', lang);
       try { localStorage.setItem('lang', lang); } catch (e) {}
+      document.dispatchEvent(new Event('langchange'));
     });
   });
+
+  /* === Article: contents + previous/next ===
+     Contents list is built from the visible language's h2s (3+ only). Sits in
+     the left gutter when there is room, otherwise collapses to a top bar.
+     Previous/next is read from the home page's #writing list, so that list
+     stays the single source of post order. */
+  const proses = Array.from(document.querySelectorAll('.prose-essay'));
+  if (proses.length) {
+    const side = document.createElement('nav');
+    side.id = 'toc-side';
+    side.setAttribute('aria-label', 'Contents');
+    const bar = document.createElement('nav');
+    bar.id = 'toc-bar';
+    bar.setAttribute('aria-label', 'Contents');
+    bar.innerHTML = '<button class="toc-bar-head" type="button"><span class="toc-bar-num"></span><span class="toc-bar-cur"></span><span class="toc-bar-chev" aria-hidden="true">▾</span></button><ol></ol>';
+    document.body.append(side, bar);
+
+    let heads = [];
+    const isZh = () => document.documentElement.getAttribute('data-lang') === 'zh';
+    const visibleProse = () => proses.find(p => p.offsetParent !== null) || proses[0];
+
+    function buildToc() {
+      const prose = visibleProse();
+      heads = Array.from(prose.querySelectorAll('h2'));
+      heads.forEach((h, i) => { if (!h.id) h.id = (isZh() ? 'zh-' : 'en-') + 'sec-' + (i + 1); });
+      const links = heads.map(h => `<a href="#${h.id}">${h.textContent}</a>`);
+      side.innerHTML = `<div class="toc-label">${isZh() ? '目錄' : 'Contents'}</div>` + links.join('');
+      bar.querySelector('ol').innerHTML = links.map(l => `<li>${l}</li>`).join('');
+      updateToc();
+    }
+
+    function updateToc() {
+      const prose = visibleProse();
+      const r = prose.getBoundingClientRect();
+      const enough = heads.length >= 3;
+      const roomy = r.left >= 220 + 48;
+      const inBody = r.top < window.innerHeight * 0.5 && r.bottom > 200;
+      side.style.left = Math.max(16, r.left - 220 - 48) + 'px';
+      side.classList.toggle('on', enough && roomy && inBody);
+      bar.classList.toggle('on', enough && !roomy && inBody);
+      if (!bar.classList.contains('on')) bar.classList.remove('open');
+
+      let idx = 0;
+      heads.forEach((h, i) => { if (h.getBoundingClientRect().top < 140) idx = i; });
+      const cur = heads[idx];
+      if (!cur) return;
+      document.querySelectorAll('#toc-side a, #toc-bar a').forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id);
+      });
+      bar.querySelector('.toc-bar-num').textContent = String(idx + 1).padStart(2, '0');
+      bar.querySelector('.toc-bar-cur').textContent = cur.textContent;
+    }
+
+    bar.querySelector('.toc-bar-head').addEventListener('click', () => bar.classList.toggle('open'));
+    document.addEventListener('click', e => {
+      const a = e.target.closest('#toc-side a, #toc-bar a');
+      if (!a) return;
+      e.preventDefault();
+      const h = document.getElementById(a.getAttribute('href').slice(1));
+      bar.classList.remove('open');
+      if (h) window.scrollTo({ top: h.getBoundingClientRect().top + window.scrollY - 80, behavior: reduced ? 'auto' : 'smooth' });
+    });
+    document.addEventListener('langchange', buildToc);
+    window.addEventListener('scroll', updateToc, { passive: true });
+    window.addEventListener('resize', updateToc, { passive: true });
+    buildToc();
+
+    fetch('/')
+      .then(r => r.ok ? r.text() : Promise.reject(new Error('home ' + r.status)))
+      .then(html => {
+        const home = new DOMParser().parseFromString(html, 'text/html');
+        const rows = Array.from(home.querySelectorAll('#writing a.dim-row')).map(a => ({
+          href: a.getAttribute('href'),
+          title: a.querySelector('h3') ? a.querySelector('h3').innerHTML : '',
+          sum: a.querySelector('p') ? a.querySelector('p').innerHTML : '',
+        }));
+        const i = rows.findIndex(r => r.href === location.pathname);
+        if (i < 0) return;
+        const older = rows[i + 1], newer = rows[i - 1];
+        const card = (r, cls, en, zh) => r
+          ? `<a class="${cls}" href="${r.href}"><div class="endnav-k"><span class="lang-en">${en}</span><span class="lang-zh">${zh}</span></div><div class="endnav-t">${r.title}</div><div class="endnav-s">${r.sum}</div></a>`
+          : '<span></span>';
+        const nav = document.createElement('nav');
+        nav.id = 'endnav';
+        nav.setAttribute('aria-label', 'More writing');
+        nav.innerHTML = card(older, 'endnav-prev', '← Previous', '← 上一篇') + card(newer, 'endnav-next', 'Next →', '下一篇 →');
+        const hrs = document.querySelectorAll('article > hr');
+        const lastHr = hrs[hrs.length - 1];
+        if (lastHr) lastHr.parentNode.insertBefore(nav, lastHr);
+      })
+      .catch(err => console.error('endnav:', err));
+  }
 })();
