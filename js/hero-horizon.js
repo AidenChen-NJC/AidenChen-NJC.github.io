@@ -25,7 +25,7 @@
   function draw() {
     ctx.fillStyle = BG;
     ctx.fillRect(0, 0, W, H);
-    const R = W * 0.55 * P.curve, cx = W / 2, cy = H * 0.45 + R;
+    const R = W * 0.55 * P.curve, cx = W / 2, cy = H * (H > W ? 0.72 : 0.45) + R;
     const n = P.density, rot = t * 0.05 * P.speed;
     const ct = Math.cos(P.tilt), st = Math.sin(P.tilt);
 
