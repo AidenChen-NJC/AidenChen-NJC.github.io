@@ -15,11 +15,12 @@
   const ctx = cv.getContext('2d');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const P = { speed: 1.4, density: 25, size: 1.3, curve: 1.35, tilt: 0.24, glow: 0.75, sun: 0.5 };
+  const P = { speed: 0.9, density: 25, size: 1.3, curve: 1.35, tilt: 0.24, glow: 0.75, sun: 0.51 };
   const BG = '#1A1114', FG = [236, 236, 241], AC = [196, 106, 117];
-  // Sun travels left → right along the rim, then restarts. speed in rad/s along the arc
-  // (dot rotation is 0.07 rad/s); span = half-angle of the sweep; fade = edge fade width.
-  const SUN = { speed: 0.12, span: 0.85, fade: 0.2 };
+  // Sun travels left → right along the rim in passSec, waits pause, restarts.
+  // span = half-angle of the sweep (radians); fade = edge fade width. Locked 2026-11-28 from sandbox/sun-sweep.html.
+  const SUN = { passSec: 40, span: 0.74, fade: 0.1, pause: 0.5 };
+  const HORIZON = { landscape: 0.5, portrait: 0.79 };
   const CLIP = { insetX: 84, insetB: 100, radius: 10, expand: 750, refWidth: 1440 };
   const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 
@@ -28,7 +29,7 @@
   function draw() {
     ctx.fillStyle = BG;
     ctx.fillRect(0, 0, W, H);
-    const R = W * 0.55 * P.curve, cx = W / 2, cy = H * (H > W ? 0.72 : 0.45) + R;
+    const R = W * 0.55 * P.curve, cx = W / 2, cy = H * (H > W ? HORIZON.portrait : HORIZON.landscape) + R;
     const n = P.density, rot = t * 0.05 * P.speed;
     const ct = Math.cos(P.tilt), st = Math.sin(P.tilt);
 
@@ -55,7 +56,9 @@
       ctx.stroke();
     }
 
-    const a = reduced ? -0.55 : -SUN.span + (t * SUN.speed) % (2 * SUN.span);
+    const ph = t % (SUN.passSec + SUN.pause);
+    if (!reduced && ph > SUN.passSec) return;
+    const a = reduced ? -0.55 : -SUN.span + 2 * SUN.span * (ph / SUN.passSec);
     const fade = Math.min(1, Math.max(0, (SUN.span - Math.abs(a)) / SUN.fade));
     const ang = -Math.PI / 2 + a;
     const sx = cx + R * Math.cos(ang), sy = cy + R * Math.sin(ang);
