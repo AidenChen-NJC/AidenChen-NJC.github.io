@@ -113,23 +113,9 @@
     });
   }
 
-  /* === Language switch (中文 / EN) ===
-     FOUC script in <head> resolves the language before paint (localStorage.lang,
-     default 'en'). CSS keyed on html[data-lang] does the show/hide and the
-     active-cell highlight, so a click only flips the attribute + persists it.
-     Persists in localStorage (cross-visit) since a reader's language is a
-     longer-lived preference than the tab-scoped theme. */
-  document.querySelectorAll('.lang-switch [data-lang-set]').forEach(b => {
-    b.addEventListener('click', () => {
-      const lang = b.getAttribute('data-lang-set');
-      document.documentElement.setAttribute('data-lang', lang);
-      try { localStorage.setItem('lang', lang); } catch (e) {}
-      document.dispatchEvent(new Event('langchange'));
-    });
-  });
 
   /* === Article: contents + previous/next ===
-     Contents list is built from the visible language's h2s (3+ only). Sits in
+     Contents list is built from the article's h2s (3+ only). Sits in
      the left gutter when there is room, otherwise collapses to a top bar.
      Previous/next is read from the home page's #writing list, so that list
      stays the single source of post order. */
@@ -145,15 +131,15 @@
     document.body.append(side, bar);
 
     let heads = [];
-    const isZh = () => document.documentElement.getAttribute('data-lang') === 'zh';
+    const zh = document.documentElement.lang.startsWith('zh');
     const visibleProse = () => proses.find(p => p.offsetParent !== null) || proses[0];
 
     function buildToc() {
       const prose = visibleProse();
       heads = Array.from(prose.querySelectorAll('h2'));
-      heads.forEach((h, i) => { if (!h.id) h.id = (isZh() ? 'zh-' : 'en-') + 'sec-' + (i + 1); });
+      heads.forEach((h, i) => { if (!h.id) h.id = 'sec-' + (i + 1); });
       const links = heads.map(h => `<a href="#${h.id}">${h.textContent}</a>`);
-      side.innerHTML = `<div class="toc-label">${isZh() ? '目錄' : 'Contents'}</div>` + links.join('');
+      side.innerHTML = `<div class="toc-label">${zh ? '目錄' : 'Contents'}</div>` + links.join('');
       bar.querySelector('ol').innerHTML = links.map(l => `<li>${l}</li>`).join('');
       updateToc();
     }
@@ -189,7 +175,6 @@
       bar.classList.remove('open');
       if (h) window.scrollTo({ top: h.getBoundingClientRect().top + window.scrollY - 80, behavior: reduced ? 'auto' : 'smooth' });
     });
-    document.addEventListener('langchange', buildToc);
     window.addEventListener('scroll', updateToc, { passive: true });
     window.addEventListener('resize', updateToc, { passive: true });
     buildToc();
@@ -206,8 +191,8 @@
         const i = rows.findIndex(r => r.href === location.pathname);
         if (i < 0) return;
         const older = rows[i + 1], newer = rows[i - 1];
-        const card = (r, cls, en, zh) => r
-          ? `<a class="${cls}" href="${r.href}"><div class="endnav-k"><span class="lang-en">${en}</span><span class="lang-zh">${zh}</span></div><div class="endnav-t">${r.title}</div><div class="endnav-s">${r.sum}</div></a>`
+        const card = (r, cls, en, zhk) => r
+          ? `<a class="${cls}" href="${r.href}"><div class="endnav-k">${zh ? zhk : en}</div><div class="endnav-t">${r.title}</div><div class="endnav-s">${r.sum}</div></a>`
           : '<span></span>';
         const nav = document.createElement('nav');
         nav.id = 'endnav';
