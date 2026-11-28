@@ -22,7 +22,7 @@
   // and with probability pBack is followed by a slide back of back × that step. jitter randomises
   // step size and timing; couple ties brightness to speed. Waits pause after each pass.
   // Locked 2026-11-28 from sandbox/sun-sweep.html (step mode).
-  const SUN = { fwd: 0.06, pBack: 0.6, back: 1.2, stepDur: 2, hold: 0.4, jitter: 0.7, span: 0.74, fade: 0.1, pause: 0.5, couple: 1 };
+  const SUN = { fwd: 0.06, pBack: 0.5, back: 0.8, stepDur: 2, hold: 0, jitter: 0.7, span: 0.74, fade: 0.1, pause: 0.5, couple: 1 };
   const HORIZON = { landscape: 0.5, portrait: 0.79 };
   const CLIP = { insetX: 84, insetB: 100, radius: 10, expand: 750, refWidth: 1440 };
   const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
