@@ -28,7 +28,8 @@
   const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 
   let W = 0, H = 0, t = 0, last = 0, raf = 0, visible = true;
-  const sun = { x: 0, v: 0, phase: 'hold', from: 0, to: 0, t0: 0, dur: 1, until: 0, lastFwd: 0, back: false };
+  // First pass starts partway along (10–40%) so the sun is visible on load.
+  const sun = { x: 0.1 + Math.random() * 0.3, v: 0, phase: 'hold', from: 0, to: 0, t0: 0, dur: 1, until: 0, lastFwd: 0, back: false };
   const ease = u => u * u * u * (u * (u * 6 - 15) + 10);
   const dease = u => 30 * u * u * (1 - u) * (1 - u);
   const jit = () => 1 + SUN.jitter * (Math.random() * 2 - 1);
