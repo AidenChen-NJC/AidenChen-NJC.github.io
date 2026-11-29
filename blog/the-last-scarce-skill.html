@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Last Scarce Skill — Aiden Chen</title>
+  <meta name="theme-color" id="theme-color-meta" content="#08070A" />
+  <script>
+    /* Theme resolution: sessionStorage.theme wins; else per-page default
+       (/blog/* → light, else → dark). First visit does not write storage. */
+    (function () {
+      var stored = null;
+      try { stored = sessionStorage.getItem('theme'); } catch (e) {}
+      var theme = (stored === 'light' || stored === 'dark')
+        ? stored
+        : (/\/blog\//.test(location.pathname) ? 'light' : 'dark');
+      if (theme === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+        var m = document.getElementById('theme-color-meta');
+        if (m) m.setAttribute('content', '#F0EBE3');
+      }
+    })();
+  </script>
+
+  <meta property="og:title" content="The Last Scarce Skill" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://aidenchen.tw/blog/the-last-scarce-skill.html" />
+  <meta property="article:published_time" content="2026-11-29" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><rect width=%2216%22 height=%2216%22 fill=%22%2308070A%22/><text x=%228%22 y=%2212%22 font-family=%22serif%22 font-size=%2212%22 text-anchor=%22middle%22 fill=%22%239B3F4A%22>A</text></svg>" />
+</head>
+
+<body>
+  <div class="preload" id="preload"><span class="preload__dot"></span></div>
+
+  <div class="bg-fallback" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="progress"></div>
+
+  <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme">
+    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+    </svg>
+    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+    </svg>
+  </button>
+
+  <main class="relative z-10">
+    <article class="mx-auto max-w-4xl px-6 md:px-10 pt-24 pb-32">
+
+      <div class="flex items-center justify-between gap-4">
+        <a href="/" class="mono text-[11px] uppercase tracking-[0.3em] text-white/55 hover:text-white transition-colors inline-flex items-center gap-2">
+          <span>←</span> back home
+        </a>
+      </div>
+
+      <header class="mt-16 mb-8">
+        <p class="mono text-[11px] uppercase tracking-[0.3em] text-white/50">
+          <span>2026.11</span>
+        </p>
+        <h1 class="serif text-5xl md:text-6xl mt-5 leading-[1.05] tracking-tight">
+          The Last Scarce Skill
+        </h1>
+        <p class="mt-6 text-white/65 text-lg leading-relaxed">
+          What building a worse version of Apple Health taught me about AI.
+        </p>
+      </header>
+
+      <hr class="border-white/[0.08] my-8" />
+
+      <div class="prose-essay">
+        <!-- BODY START -->
+
+        <p>For the last 6 months, I&rsquo;ve built maybe a dozen projects with AI. One of them was basically a worse version of Apple Health.</p>
+
+        <p>That one taught me about what&rsquo;s left to be good at when anyone can build anything.</p>
+
+        <p>If I went back to June and started rebuilding everything, I would do it differently. I would still throw myself into building one or two projects from scratch, and hit all the walls again. Then I would:</p>
+
+        <ul>
+          <li>Record everything: my emotions, the differences between V1 and V13, what changed, the pain points during development.</li>
+          <li>Go to Anthropic Academy, read research papers from frontier labs and really learn the basics. Try to grasp the first principles of AI: how it actually works, and from there its inherent limitations and capabilities, so I can improve on my next project. Record, reflect, keep going.</li>
+        </ul>
+
+        <p>I don&rsquo;t think what I believe about AI has changed much since June. What changed is how I build. And it started with me spamming &ldquo;always allow.&rdquo;</p>
+
+        <h2>Spamming &ldquo;always allow&rdquo;</h2>
+
+        <p>In the early stage of building agents, I was fully hands-off. I gave AI full autonomy to brainstorm and just hoped its output would magically stick the landing.</p>
+
+        <p>Why did that feel like the right move? Because I had very limited clarity in my own mind. I&rsquo;d just spotted a pain point that felt solid enough, and I wanted to build something on it.</p>
+
+        <p>That goes back to who I am: a VC wannabe, and an entrepreneur wannabe. I&rsquo;ve read The Lean Startup a gazillion times, and all these business frameworks. For people in venture, it&rsquo;s fail fast, right? Just start building, fail fast and iterate fast to find PMF. So as soon as I recognized a pain point, I tried to solve it with vibe coding.</p>
+
+        <p>In short, I was after the mindset. The feeling of build fast, fail fast, learn fast. I crave that learning curve.</p>
+
+        <p>Then I built something and realized there was a way better solution on the market, free to use. I basically built a degraded version of a free product. Which is kind of funny, because The Lean Startup also tells you to check whether the problem is already solved before you build anything. I took fail fast and skipped that part&hellip;</p>
+
+        <h2>The backend is a nightmare</h2>
+
+        <p>But my product wasn&rsquo;t a total failure either. It definitely has pros and cons. The biggest pro is that it&rsquo;s very customizable, built for exactly what I want. Which made me wonder: if building is this cheap now, why isn&rsquo;t everyone making their own version of everything?</p>
+
+        <p>My Biohacker project, my worse version of Apple Health, gave me the answer. It integrates my body status from different devices and apps (Garmin, Strava, etc.) into my personal training plan, with a dashboard to see how I&rsquo;m performing so I can improve my health. The front end was easy. The backend data integration is really hard. There&rsquo;s athletedata, there&rsquo;s Hevy, there are already apps that record my workouts or show all my data in one place. Even Apple has its own Health app, which could basically be an MCP for every health app out there.</p>
+
+        <p>Building that up was a nightmare for me. Every step opened another question I didn&rsquo;t know how to answer. Do I need an API? Does the data live on Claude, on iCloud, somewhere else? And even when it all worked, it only worked if my MacBook at home stayed on as a server. I&rsquo;d be outside with just my phone, wanting to check my numbers, and the whole thing depended on a laptop sitting on my desk. My app was really a laptop I had to babysit.</p>
+
+        <p>For me, of course, it&rsquo;s easy to start. I&rsquo;m one prompt away from building stuff. But for anyone unfamiliar with vibe coding, it still takes time to build things and to learn how to build things. The barrier is still there. It just moved to the backend.</p>
+
+        <h2>What if the backend just worked?</h2>
+
+        <p>Now imagine the backend gets solved tomorrow. The data connects itself, storage and syncing just work, nobody has to run a server. Everyone just prompts out the front end and that&rsquo;s a wrap.</p>
+
+        <p>My first reaction: the free, general-purpose products would be dead. But if everything connects itself, it&rsquo;s because some company built the pipes. The infrastructure worked.</p>
+
+        <p>So I feel like the moat gets really specific. You&rsquo;re either an infrastructure company, or you&rsquo;re a highly customizable app. All the front-end-focused, user-experience apps in the middle would die.</p>
+
+        <p>And even the custom end isn&rsquo;t really a business. Personal custom apps are a chance for Claude or ChatGPT to teach people how to customize, how to build with their own prompts. On that end there are no vendors and no software to sell, because people just use the infrastructure to build what they want. The developer is the user themselves. Only the infrastructure lives.</p>
+
+        <h2>Clarity before building</h2>
+
+        <p>Which brings me back to June.</p>
+
+        <p>After stumbling on so many roadblocks where AI didn&rsquo;t generate what I wanted, I changed how I work with it. I give it clearer instructions. I&rsquo;ll say generate a configurator HTML, instead of just hoping my request works in one shot. I give it a lot of context, instructions and my actual objective. And if I&rsquo;m not clear on the objective, I just tell it to brainstorm with me. A typical structure goes like:</p>
+
+        <blockquote>
+          <ul>
+            <li><strong>Context:</strong> I want to&hellip; (all the unstructured comments, thought threads, etc.)</li>
+            <li><strong>Objective:</strong> build a dashboard that integrates my Garmin, Strava and InBody stats. The dashboard should show my goal, my performance this week&hellip; (more detail on what the dashboard should actually show, section by section)</li>
+            <li><strong>Output:</strong> only the front end, in HTML. Make it a configurator so I can reorder sections, adjust font size, etc. (state what you want to configure, or it might generate things you don&rsquo;t care about and miss the important ones)</li>
+            <li><strong>Verification:</strong> before you output, make sure everything I want is configurable and the user journey matches the context I gave you. If not, change it. (basically restating the purpose, so both you and your AI are clear on what you&rsquo;re trying to achieve)</li>
+          </ul>
+        </blockquote>
+
+        <p>Giving clarity to myself is way more important than starting to build. That&rsquo;s probably the biggest mindset shift I&rsquo;ve made.</p>
+
+        <p>I actually <a href="/blog/curated-intent.html">wrote about this a while ago</a>.</p>
+
+        <p><strong>Value = intent + logic + execution + judgment</strong></p>
+
+        <p>AI commoditized execution. So the formula became intent + logic + AI + judgment, and my fear was that I was falling behind on the AI part. My conclusion back then: building is only half the battle. The world will be flooded with mediocre products, and your value lies in curated intent.</p>
+
+        <p>Back then it was a theory, and honestly a way to deal with my fear. Six months of building later, I&rsquo;d say it more bluntly. Execution isn&rsquo;t just cheaper, it&rsquo;s close to free. Curated intent isn&rsquo;t half the battle anymore. It&rsquo;s most of it.</p>
+
+        <p>I believe it&rsquo;s also the first principle of AI deployment: start with judgment, then architecture, then development. Not everyone needs to write the tech spec. But everyone needs to know what they want before they ask for it.</p>
+
+        <h2>What&rsquo;s left</h2>
+
+        <p>In June, I handed AI my unclear thinking and hoped it would figure out what I meant. Now I figure out what I mean first, and let AI build it.</p>
+
+        <p>Execution &rarr; almost free. Backend &rarr; the infrastructure companies&rsquo; fight. Clarity &rarr; the part that&rsquo;s still yours.</p>
+
+        <p>If anyone can build anything, the only edge left is knowing what&rsquo;s worth building, and why.</p>
+
+        <p>So what are you actually going to build?</p>
+
+        <!-- BODY END -->
+      </div>
+
+
+      <hr class="border-white/[0.08] my-12" />
+
+      <footer class="flex items-center justify-between flex-wrap gap-4">
+        <a href="/" class="mono text-[11px] uppercase tracking-[0.3em] text-white/55 hover:text-white transition-colors">&larr; back home</a>
+        <p class="mono text-[10px] uppercase tracking-[0.3em] text-white/35">&copy; 2026 aiden chen</p>
+      </footer>
+
+    </article>
+  </main>
+  <script src="/js/site.js"></script>
+</body>
+</html>
