@@ -559,8 +559,8 @@ article:has(> .prose-essay) {
 }
 #toc-side.on { opacity: 1; pointer-events: auto; }
 #toc-side .toc-label {
-  font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.25em;
-  text-transform: uppercase; color: var(--ink-mute); padding-left: 14px; margin-bottom: 8px;
+  font-family: 'Newsreader', Georgia, 'Songti TC', 'STSong', 'Noto Serif TC', serif; font-size: 14px; letter-spacing: 0;
+  text-transform: none; color: var(--ink-mute); padding-left: 14px; margin-bottom: 8px;
 }
 #toc-side a {
   display: block; position: relative; padding: 6px 0 6px 14px;
@@ -609,8 +609,8 @@ article:has(> .prose-essay) {
   background: color-mix(in srgb, var(--ink) 3%, transparent);
 }
 #endnav .endnav-k {
-  font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.25em;
-  text-transform: uppercase; color: var(--ink-mute);
+  font-family: 'Newsreader', Georgia, 'Songti TC', 'STSong', 'Noto Serif TC', serif; font-size: 14px; letter-spacing: 0;
+  text-transform: none; color: var(--ink-mute);
 }
 #endnav .endnav-t { font-family: 'Newsreader', Georgia, serif; font-weight: 400; letter-spacing: -0.01em; font-size: 1.5rem; line-height: 1.15; color: var(--ink); margin-top: 0.5rem; }
 #endnav .endnav-s {
