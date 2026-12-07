@@ -612,12 +612,22 @@ article:has(> .prose-essay) {
   font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.25em;
   text-transform: uppercase; color: var(--ink-mute);
 }
-#endnav .endnav-t { font-family: 'Instrument Serif', serif; font-size: 1.5rem; line-height: 1.15; color: var(--ink); margin-top: 0.5rem; }
+#endnav .endnav-t { font-family: 'Newsreader', Georgia, serif; font-weight: 400; letter-spacing: -0.01em; font-size: 1.5rem; line-height: 1.15; color: var(--ink); margin-top: 0.5rem; }
 #endnav .endnav-s {
   font-size: 13px; line-height: 1.5; color: var(--ink-mute); margin-top: 0.4rem;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 #endnav .endnav-next { text-align: right; }
+
+/* Post back-home links (top + footer) and copyright in the essay body face;
+   beats the Tailwind mono/uppercase/tracking utilities on the same elements. */
+article:has(> .prose-essay) > a[href="/"],
+article:has(> .prose-essay) > div > a[href="/"],
+article:has(> .prose-essay) > footer > a,
+article:has(> .prose-essay) > footer > p {
+  font-family: 'Newsreader', Georgia, 'Songti TC', 'STSong', 'Noto Serif TC', serif;
+  font-size: 15px; letter-spacing: 0; text-transform: capitalize;
+}
 @media (max-width: 640px) {
   #endnav { grid-template-columns: 1fr; }
   #endnav .endnav-next { text-align: left; }
