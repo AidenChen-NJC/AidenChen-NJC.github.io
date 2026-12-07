@@ -6,14 +6,14 @@
   <title>The Last Scarce Skill — Aiden Chen</title>
   <meta name="theme-color" id="theme-color-meta" content="#08070A" />
   <script>
-    /* Theme resolution: sessionStorage.theme wins; else per-page default
-       (/blog/* → light, else → dark). First visit does not write storage. */
+    /* Theme resolution: sessionStorage.theme wins; else the OS setting
+       (prefers-color-scheme). First visit does not write storage. */
     (function () {
       var stored = null;
       try { stored = sessionStorage.getItem('theme'); } catch (e) {}
       var theme = (stored === 'light' || stored === 'dark')
         ? stored
-        : (/\/blog\//.test(location.pathname) ? 'light' : 'dark');
+        : (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
       if (theme === 'light') {
         document.documentElement.setAttribute('data-theme', 'light');
         var m = document.getElementById('theme-color-meta');

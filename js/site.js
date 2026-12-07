@@ -56,11 +56,11 @@
 
   /* === Theme toggle ===
      FOUC script in <head> resolves the theme before paint:
-       sessionStorage.theme wins; else per-page default (/blog/* → light, else → dark).
-     First visit does NOT write storage — the per-page default keeps applying
-     across pages until the user explicitly toggles. On toggle, the choice is
+       sessionStorage.theme wins; else the OS setting (prefers-color-scheme).
+     First visit does NOT write storage, so the page tracks the OS setting
+     (live) until the user explicitly toggles. On toggle, the choice is
      persisted in sessionStorage (tab-scoped); closing the tab or opening a
-     new one resets to the per-page default. */
+     new one resets to the OS setting. */
   const THEME_COLOR_DARK  = '#08070A';
   const THEME_COLOR_LIGHT = '#F0EBE3';
 
@@ -83,6 +83,12 @@
       const next = currentTheme() === 'light' ? 'dark' : 'light';
       applyTheme(next, themeBtn, themeMeta);
       try { sessionStorage.setItem('theme', next); } catch (e) {}
+    });
+    const mq = window.matchMedia && matchMedia('(prefers-color-scheme: light)');
+    if (mq) mq.addEventListener('change', (e) => {
+      let stored = null;
+      try { stored = sessionStorage.getItem('theme'); } catch (err) {}
+      if (!stored) applyTheme(e.matches ? 'light' : 'dark', themeBtn, themeMeta);
     });
   }
 
