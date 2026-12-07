@@ -414,6 +414,18 @@ body.ready .theme-toggle { opacity: 1; visibility: visible; }
   .theme-toggle { top: 16px; right: 16px; width: 36px; height: 36px; }
   .theme-toggle svg { width: 16px; height: 16px; }
 }
+/* Article pages: the contents bar takes the top strip, so the toggle steps
+   below it, and gets out of the way while the bar's list is open.
+   Locked 2026-12-07 from sandbox/toggle-toc-overlap.html. */
+.theme-toggle {
+  transition: opacity 600ms ease 200ms, visibility 600ms ease 200ms,
+              transform 280ms cubic-bezier(.2,.9,.25,1),
+              background 280ms ease, box-shadow 280ms ease,
+              color 320ms ease, border-color 320ms ease,
+              top 160ms ease;
+}
+body:has(#toc-bar.on) .theme-toggle { top: 57px; }
+body:has(#toc-bar.open) .theme-toggle { opacity: 0; visibility: hidden; transition: none; }
 
 /* ======================================================================
  * Home hero — one-line statement + inset card that opens to full-bleed
@@ -572,10 +584,14 @@ article:has(> .prose-essay) {
 #toc-bar.on { transform: none; }
 #toc-bar .toc-bar-head {
   width: 100%; display: flex; align-items: center; gap: 12px;
-  padding: 14px 64px 14px 20px; color: var(--ink); text-align: left;
+  padding: 14px 24px 14px 20px; color: var(--ink); text-align: left;
 }
 #toc-bar .toc-bar-num { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-mute); }
-#toc-bar .toc-bar-chev { margin-left: auto; color: var(--ink-mute); transition: transform 200ms ease; }
+#toc-bar .toc-bar-chev { margin-left: auto; flex: none; width: 40px; text-align: center; color: var(--ink-mute); transition: transform 200ms ease; }
+@media (max-width: 768px) {
+  #toc-bar .toc-bar-head { padding-right: 16px; }
+  #toc-bar .toc-bar-chev { width: 36px; }
+}
 #toc-bar.open .toc-bar-chev { transform: rotate(180deg); }
 #toc-bar ol { display: none; padding: 4px 20px 14px; }
 #toc-bar.open ol { display: block; }
