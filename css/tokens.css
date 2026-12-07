@@ -473,8 +473,20 @@ body.ready .theme-toggle { opacity: 1; visibility: visible; }
  * Builds — alternating image/text rows
  * Locked 2026-11-28 from sandbox/builds-layout.html.
  * ====================================================================== */
-.builds { max-width: 1280px; margin: 0 auto; padding: 8rem 6vw 6rem; }
-.builds-head { font-size: clamp(3rem, 6vw, 88px); line-height: 1.05; letter-spacing: -0.01em; font-weight: 400; margin: 0 0 96px; }
+/* Home column + titles. Locked 2026-12-07 from sandbox/essay-type.html:
+   Essays, Builds and footer share one column; Builds headings follow Essays.
+   .article-title = post page h1, same face as the home titles. */
+.home-col { max-width: 1160px; margin-inline: auto; padding-inline: 3.5vw; }
+.home-head, .essay-title, .build-card-title, .article-title {
+  font-family: 'Newsreader', Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.home-head { font-size: 53px; line-height: 1.05; }
+.essay-title { font-size: 26px; line-height: 1.2; }
+
+.builds { max-width: 1160px; margin: 0 auto; padding: 8rem 3.5vw 6rem; }
+.builds-head { margin: 0 0 96px; }
 .builds-list { display: grid; gap: 60px; }
 .build-card {
   display: flex;
@@ -500,17 +512,17 @@ body.ready .theme-toggle { opacity: 1; visibility: visible; }
 .build-card-body { flex: 1; min-width: 0; }
 .build-card-eyebrow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-mute); margin: 0 0 0.55rem; }
 .build-card-title {
-  font-family: 'Instrument Serif', 'Times New Roman', serif;
   font-size: clamp(2.25rem, 3.6vw, 52px);
   line-height: 1.08;
-  letter-spacing: -0.015em;
-  font-weight: 400;
   color: var(--ink);
   margin: 0 0 0.4rem;
 }
 .build-card-sub { font-size: 17px; line-height: 1.5; color: var(--ink-soft); margin: 0; max-width: 52ch; }
 
 @media (max-width: 768px) {
+  .home-col { padding-inline: 1.5rem; }
+  .home-head { font-size: 40px; }
+  .essay-title { font-size: 21px; }
   .builds { padding: 6rem 1.5rem 4rem; }
   .builds-head { margin-bottom: 48px; }
   .builds-list { gap: 32px; }
