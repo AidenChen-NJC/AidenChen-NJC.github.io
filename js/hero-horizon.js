@@ -1,7 +1,12 @@
 /*
- * Project Hub — home hero card: dotted horizon.
- * Values locked 2026-11-28 from sandbox/home-hero.html.
- *  - Canvas: limb of a large dotted sphere, slow rotation, rim glow, sun flare.
+ * Project Hub — home hero card: dotted horizon + a wandering planet.
+ * Planet + clip values locked 2026-11-28 (sandbox/home-hero.html, sandbox/mobile-horizon-size.html).
+ * Wanderer, trail and pieces locked 2026-12-14 from sandbox/hero-pieces.html.
+ *  - Canvas: limb of a large dotted sphere, rotation, rim glow.
+ *  - Wanderer (= Aiden) crosses the sky in apparent retrograde motion: forward, stall, loop back, stall, forward.
+ *    Each loop's size and timing is randomised ("erratic forward movement").
+ *  - Every essay and build is left on the wanderer's trail when it reaches that piece's date.
+ *    Pieces are read from the page: #writing .dim-row (date in its last span) and #builds .build-card[data-date].
  *  - Card: clip-path inset opens to full-bleed over the first 750px of scroll (500px at ≤720px)
  *    (ease-out cubic). Insets scale down with viewport width.
  * Rendering pauses when the card is off-screen or the tab is hidden.
@@ -15,62 +20,100 @@
   const ctx = cv.getContext('2d');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const P = { speed: 0.9, density: 25, size: 1.3, curve: 1.35, tilt: 0.24, glow: 0.75, sun: 0.75, halo: 0.234 };
+  const P = { speed: 2.15, density: 25, size: 1.3, curve: 1.35, tilt: 0.24, glow: 0.75, sun: 0.75, halo: 0.234 };
+  // Wanderer path, epicycle model: x = drift + a·sin θ, y = b·sin θ (Z-shaped loops). Backward when a·Ω > v (retro > 1).
+  const M = { pass: 60, loops: 4, retro: 2.25, loopH: 0.026, jitter: 0.43, elev: 0.078, span: 0.64, opp: 1.2, pause: 1.3 };
+  const D = { from: 0.05, to: 0.95, trail: 0.45, trailW: 1.2, trailLife: 12, ratio: 0.38, bright: 0.85, sync: 1, rise: 0.8, flash: 0.8, near: 0.5 };
+  const COLOR = { es: [185, 167, 255], bl: [255, 255, 255] };
   const BG = '#1A1114', FG = [236, 236, 241], AC = [196, 106, 117];
-  // Sun travels left → right along the rim in steps ("erratic forward movement"):
-  // each step moves fwd (fraction of the arc) over stepDur s with ease-in-out, holds hold s,
-  // and with probability pBack is followed by a slide back of back × that step. jitter randomises
-  // step size and timing; fwdSpeed scales forward steps only (back keeps stepDur); couple ties brightness to speed. Waits pause after each pass.
-  // Locked 2026-11-28 from sandbox/sun-sweep.html (step mode).
-  const SUN = { fwd: 0.06, pBack: 0.5, back: 0.8, stepDur: 2, fwdSpeed: 0.8, hold: 0, jitter: 0.7, span: 0.74, fade: 0.1, pause: 0.5, couple: 1 };
   const HORIZON = { landscape: 0.5, portrait: 0.61 };
   const CLIP = { insetX: 84, insetB: 100, radius: 10, expand: 750, refWidth: 1440 };
   // ≤720px: fixed px, locked 2026-11-28 from sandbox/mobile-horizon-size.html. expand must match tokens.css.
   const CLIP_M = { insetX: 24, insetB: 26, expand: 500 };
   const mobile = matchMedia('(max-width: 720px)');
   const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const smooth = u => u * u * (3 - 2 * u);
 
+  // ---- pieces, read from the page ----
+  const month = s => { const m = /(\d{4})\.(\d{2})/.exec(s || ''); return m ? +m[1] * 12 + (+m[2] - 1) : null; };
+  const hash = s => { let h = 7; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) % 100003; return h / 100003; };
+  const pieces = [];
+  document.querySelectorAll('#writing a.dim-row').forEach(a => {
+    const spans = a.querySelectorAll('span');
+    const m = month(spans.length ? spans[spans.length - 1].textContent : '');
+    const title = (a.querySelector('.essay-title') || a).textContent.trim();
+    if (m != null) pieces.push({ k: 'es', m, title });
+  });
+  document.querySelectorAll('#builds .build-card[data-date]').forEach(a => {
+    const m = month(a.dataset.date);
+    const title = (a.querySelector('.build-card-title') || a).textContent.trim();
+    if (m != null) pieces.push({ k: 'bl', m, title });
+  });
+  const now = new Date(), M1 = now.getFullYear() * 12 + now.getMonth() + 1;
+  const M0 = pieces.length ? Math.min(...pieces.map(p => p.m)) : M1 - 1;
+  for (const p of pieces) { p.a = hash(p.title); p.u = D.from + (D.to - D.from) * clamp((p.m + hash(p.title + '.') * 0.9 - M0) / (M1 - M0), 0, 1); }
+
+  const legend = document.createElement('div');
+  legend.className = 'hero-legend';
+  legend.innerHTML = '<span style="--c:#b9a7ff">Essays</span><span style="--c:#ffffff">Builds</span>';
+  card.appendChild(legend);
+
+  // ---- wanderer ----
   let W = 0, H = 0, t = 0, last = 0, raf = 0, visible = true;
-  // First pass starts partway along (10–40%) so the sun is visible on load.
-  const sun = { x: 0.1 + Math.random() * 0.3, v: 0, phase: 'hold', from: 0, to: 0, t0: 0, dur: 1, until: 0, lastFwd: 0, back: false };
-  const ease = u => u * u * u * (u * (u * 6 - 15) + 10);
-  const dease = u => 30 * u * u * (1 - u) * (1 - u);
-  const jit = () => 1 + SUN.jitter * (Math.random() * 2 - 1);
+  const me = { drift: 0, th: 0, Om: 1, a0: 0, a1: 0, b0: 0, b1: 0, x: 0, y: 0, k: 1, phase: 'run', until: 0, waitAt: 0, trail: [] };
+  const rj = () => 1 + M.jitter * (Math.random() * 2 - 1);
 
-  function planStep() {
-    let to, base = SUN.stepDur;
-    if (sun.back) { to = Math.max(0, sun.x - SUN.back * sun.lastFwd); sun.back = false; }
-    else {
-      sun.lastFwd = Math.max(0.005, SUN.fwd * jit());
-      to = sun.x + sun.lastFwd;
-      base = SUN.stepDur / SUN.fwdSpeed;
-      sun.back = Math.random() < SUN.pBack;
-    }
-    Object.assign(sun, { phase: 'move', from: sun.x, to, t0: t,
-      dur: Math.max(0.15, base * (1 + 0.5 * SUN.jitter * (Math.random() * 2 - 1))) });
+  function newCycle(first) {
+    const v = 1 / M.pass, Om = 2 * Math.PI / ((M.pass / M.loops) * rj());
+    const a = Math.max(0, M.retro * rj()) * v / Om, b = M.loopH * rj() * (Math.random() < 0.5 ? -1 : 1);
+    me.a0 = first ? a : me.a1; me.b0 = first ? b : me.b1;
+    me.a1 = a; me.b1 = b; me.Om = Om;
   }
 
-  function stepSun() {
-    if (sun.phase === 'wait') {
-      if (t >= sun.until) { Object.assign(sun, { x: 0, back: false }); planStep(); }
-      return;
-    }
-    if (sun.phase === 'hold') { sun.v = 0; if (t >= sun.until) planStep(); return; }
-    const u = (t - sun.t0) / sun.dur;
-    if (u < 1) {
-      sun.x = sun.from + (sun.to - sun.from) * ease(u);
-      sun.v = (sun.to - sun.from) * dease(u) / sun.dur;
-    } else {
-      sun.x = sun.to; sun.v = 0;
-      Object.assign(sun, { phase: 'hold', until: t + SUN.hold * jit() });
-    }
-    if (sun.x >= 1) Object.assign(sun, { phase: 'wait', until: t + SUN.pause, x: 1, v: 0 });
+  function resetPass() {
+    Object.assign(me, { drift: 0, th: 0, x: 0, y: 0, phase: 'run', trail: [] });
+    newCycle(true);
+    pieces.forEach(p => p.born = null);
+  }
+
+  function step(dt, quiet) {
+    if (me.phase === 'wait') { if (t >= me.until) resetPass(); return; }
+    me.drift += dt / M.pass;
+    me.th += me.Om * dt;
+    if (me.th >= 2 * Math.PI) { me.th -= 2 * Math.PI; newCycle(false); }
+    const f = smooth(me.th / (2 * Math.PI));
+    me.x = me.drift + (me.a0 + (me.a1 - me.a0) * f) * Math.sin(me.th);
+    me.y = -(me.b0 + (me.b1 - me.b0) * f) * Math.sin(me.th);
+    me.k = 1 + M.opp * 0.5 * (1 - Math.cos(me.th));
+    const L = me.trail[me.trail.length - 1];
+    if (!L || t - L.t > 0.05) me.trail.push({ x: me.x, y: me.y, t });
+    if (D.trailLife > 0) while (me.trail.length && t - me.trail[0].t > D.trailLife) me.trail.shift();
+    for (const p of pieces) if (p.born == null && me.x >= p.u) Object.assign(p, { born: quiet ? -999 : t, bx: me.x, by: me.y });
+    if (me.x >= 1) Object.assign(me, { phase: 'wait', until: t + M.pause, waitAt: t });
+  }
+
+  // Start partway along (15–40%; 97% under reduced motion) so the sky already holds some pieces on load.
+  function warmUp(target) {
+    resetPass();
+    for (let i = 0; i < 20000 && me.x < target && me.phase === 'run'; i++) { t += 1 / 30; step(1 / 30, true); }
+  }
+
+  function glowAt(x, y, rad, ring, k) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
+    g.addColorStop(0, rgba(FG, Math.min(1, 0.9 * k)));
+    g.addColorStop(0.15, rgba(ring, Math.min(1, 0.35 * k)));
+    g.addColorStop(1, rgba(ring, 0));
+    ctx.fillStyle = g;
+    ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
   }
 
   function draw() {
+    if (!W || !H) return;
     ctx.fillStyle = BG;
     ctx.fillRect(0, 0, W, H);
-    const R = W * 0.55 * P.curve, cx = W / 2, cy = H * (H > W ? HORIZON.portrait : HORIZON.landscape) + R;
+    const portrait = H > W;
+    const R = W * 0.55 * P.curve, cx = W / 2, cy = H * (portrait ? HORIZON.portrait : HORIZON.landscape) + R;
     const n = P.density, rot = t * 0.05 * P.speed;
     const ct = Math.cos(P.tilt), st = Math.sin(P.tilt);
 
@@ -97,20 +140,42 @@
       ctx.stroke();
     }
 
-    if (!reduced && sun.phase === 'wait') return;
-    const a = reduced ? -0.55 : -SUN.span + 2 * SUN.span * sun.x;
-    const vn = Math.max(-1, Math.min(1, sun.v / (SUN.fwd * 1.875 / SUN.stepDur)));
-    const k = reduced ? 1 : Math.min(1.6, Math.max(0.35, 1 + SUN.couple * 0.6 * vn));
-    const fade = Math.min(1, Math.max(0, (SUN.span - Math.abs(a)) / SUN.fade)) * k;
-    const ang = -Math.PI / 2 + a;
-    const sx = cx + R * Math.cos(ang), sy = cy + R * Math.sin(ang);
-    const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, W * 0.18 * P.sun * P.halo);
-    g.addColorStop(0, rgba(FG, Math.min(1, 0.9 * P.sun * fade)));
-    g.addColorStop(0.15, rgba(AC, 0.35 * P.sun * fade));
-    g.addColorStop(1, rgba(AC, 0));
+    const toXY = (x, y) => {
+      const ang = -Math.PI / 2 - M.span + 2 * M.span * x, rr = R + (M.elev + y) * W;
+      return [cx + rr * Math.cos(ang), cy + rr * Math.sin(ang)];
+    };
+    const endFade = me.phase === 'wait' ? Math.max(0, 1 - (t - me.waitAt) / Math.max(0.2, M.pause * 0.8)) : 1;
+    const edge = x => clamp(Math.min(x, 1 - x) / 0.03, 0, 1);
+
+    if (me.trail.length > 1) {
+      ctx.lineWidth = D.trailW;
+      ctx.lineCap = 'round';
+      let prev = toXY(me.trail[0].x, me.trail[0].y);
+      for (let i = 1; i < me.trail.length; i++) {
+        const p = me.trail[i], q = toXY(p.x, p.y);
+        const life = D.trailLife > 0 ? clamp(1 - (t - p.t) / D.trailLife, 0, 1) : 1;
+        const al = D.trail * 0.6 * life * endFade * edge(p.x);
+        if (al > 0.004) {
+          ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(q[0], q[1]);
+          ctx.strokeStyle = rgba(AC, al); ctx.stroke();
+        }
+        prev = q;
+      }
+    }
+
+    const rad = W * 0.18 * P.sun * P.halo * (portrait ? 1.3 : 1);
+    const [mx, my] = toXY(me.x, me.y);
     ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
+    for (const p of pieces) {
+      if (p.born == null) continue;
+      const age = t - p.born, [x, y] = toXY(p.bx, p.by);
+      let k = D.bright * clamp(age / D.rise, 0, 1) * endFade;
+      k *= 1 + D.flash * Math.exp(-age / 0.5);
+      k *= 1 + D.sync * (me.k - 1);
+      if (me.phase === 'run') k *= 1 + D.near * Math.exp(-((x - mx) ** 2 + (y - my) ** 2) / (rad * rad * 4));
+      glowAt(x, y, rad * D.ratio * (0.85 + p.a * 0.3), COLOR[p.k], P.sun * k);
+    }
+    if (me.phase === 'run') glowAt(mx, my, rad * Math.sqrt(me.k), AC, P.sun * me.k * edge(me.x));
     ctx.globalCompositeOperation = 'source-over';
   }
 
@@ -129,7 +194,7 @@
     const dt = Math.min(0.05, (now - last) / 1000);
     t += dt;
     last = now;
-    stepSun();
+    step(dt, false);
     draw();
     if (visible && !document.hidden) raf = requestAnimationFrame(loop);
   }
@@ -141,16 +206,18 @@
   }
 
   function clip() {
-    if (reduced) { card.style.clipPath = ''; return; }
     const m = mobile.matches;
+    if (reduced) { card.style.clipPath = ''; legend.style.left = ''; return; }
     const p = Math.min(1, Math.max(0, window.scrollY / (m ? CLIP_M.expand : CLIP.expand)));
     const k = Math.pow(1 - p, 3);
     const s = Math.min(1, window.innerWidth / CLIP.refWidth);
     const ix = m ? CLIP_M.insetX : CLIP.insetX * s, ib = m ? CLIP_M.insetB : CLIP.insetB * s;
     card.style.clipPath =
       `inset(0px ${(ix * k).toFixed(2)}px ${(ib * k).toFixed(2)}px round ${(CLIP.radius * k).toFixed(2)}px)`;
+    legend.style.left = `${(ix * k + (m ? 16 : 24)).toFixed(2)}px`;
   }
 
+  warmUp(reduced ? 0.97 : 0.15 + Math.random() * 0.25);
   new ResizeObserver(resize).observe(card);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); }).observe(card);
   document.addEventListener('visibilitychange', start);
