@@ -23,7 +23,7 @@
   const P = { speed: 2.15, density: 25, size: 1.3, curve: 1.35, tilt: 0.24, glow: 0.75, sun: 0.75, halo: 0.234 };
   // Wanderer path, epicycle model: x = drift + a·sin θ, y = b·sin θ (Z-shaped loops). Backward when a·Ω > v (retro > 1).
   const M = { pass: 60, loops: 4, retro: 2.25, loopH: 0.026, jitter: 0.43, elev: 0.078, span: 0.64, opp: 1.2, pause: 1.3 };
-  const D = { from: 0.05, to: 0.95, trail: 0.45, trailW: 1.2, trailLife: 12, ratio: 0.38, bright: 0.85, sync: 1, rise: 0.8, flash: 0.8, near: 0.5 };
+  const D = { halo: 0.5, from: 0.05, to: 0.95, trail: 0.45, trailW: 1.2, trailLife: 12, ratio: 0.38, bright: 0.85, sync: 1, rise: 0.8, flash: 0.8, near: 0.5 };
   const COLOR = { es: [185, 167, 255], bl: [255, 255, 255] };
   const BG = '#1A1114', FG = [236, 236, 241], AC = [196, 106, 117];
   const HORIZON = { landscape: 0.5, portrait: 0.61 };
@@ -96,10 +96,10 @@
     for (let i = 0; i < 20000 && me.x < target && me.phase === 'run'; i++) { t += 1 / 30; step(1 / 30, true); }
   }
 
-  function glowAt(x, y, rad, ring, k) {
+  function glowAt(x, y, rad, ring, k, halo = 1) {
     const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
     g.addColorStop(0, rgba(FG, Math.min(1, 0.9 * k)));
-    g.addColorStop(0.15, rgba(ring, Math.min(1, 0.35 * k)));
+    g.addColorStop(0.15, rgba(ring, Math.min(1, 0.35 * k * halo)));
     g.addColorStop(1, rgba(ring, 0));
     ctx.fillStyle = g;
     ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
@@ -170,7 +170,7 @@
       k *= 1 + D.flash * Math.exp(-age / 0.5);
       k *= 1 + D.sync * (me.k - 1);
       if (me.phase === 'run') k *= 1 + D.near * Math.exp(-((x - mx) ** 2 + (y - my) ** 2) / (rad * rad * 4));
-      glowAt(x, y, rad * D.ratio * (0.85 + p.a * 0.3), COLOR[p.k], P.sun * k);
+      glowAt(x, y, rad * D.ratio * (0.85 + p.a * 0.3), COLOR[p.k], P.sun * k, D.halo);
     }
     if (me.phase === 'run') glowAt(mx, my, rad * Math.sqrt(me.k), AC, P.sun * me.k * edge(me.x));
     ctx.globalCompositeOperation = 'source-over';
