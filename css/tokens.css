@@ -562,6 +562,25 @@ body:has(#toc-bar.open) .theme-toggle { opacity: 0; visibility: hidden; transiti
 }
 
 /* ======================================================================
+ * About — bio + rail timeline. Locked 2026-12-14 from sandbox/about-section.html.
+ * Top padding 32px: Builds already ends with 96px, so the gap totals 128px.
+ * ====================================================================== */
+.about { padding-top: 32px; padding-bottom: 96px; }
+.about-head { margin: 0 0 40px; }
+.about-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 72px; align-items: start; }
+.about-bio p { margin: 0 0 1em; font-size: 17px; line-height: 1.6; color: var(--ink-soft); max-width: 62ch; }
+.about-bio p:first-child { color: var(--ink); }
+.about-tl { list-style: none; margin: 0; padding: 0 0 0 26px; position: relative; }
+.about-tl::before { content: ""; position: absolute; left: 6px; top: .6em; bottom: .6em; width: 1px; background: color-mix(in srgb, var(--ink) 14%, transparent); }
+.about-tl li { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; padding: 14px 0; font-size: 16px; line-height: 1.45; color: var(--ink); }
+.about-tl li::before { content: ""; position: absolute; left: -23px; top: calc(14px + .55em); width: 7px; height: 7px; border-radius: 50%; background: var(--bg-0); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 45%, transparent); }
+.tl-date { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-mute); white-space: nowrap; padding-top: .25em; }
+.tl-detail { display: block; color: var(--ink-soft); font-size: .88em; margin-top: 2px; }
+.about-tl li.tl-next { opacity: .75; }
+.about-tl li.tl-next::before { background: transparent; box-shadow: inset 0 0 0 1px var(--burgundy-soft), 0 0 10px color-mix(in srgb, var(--burgundy-soft) 50%, transparent); }
+@media (max-width: 1100px) { .about-grid { grid-template-columns: minmax(0, 1fr); gap: 48px; } }
+
+/* ======================================================================
  * Article column + contents + previous/next
  * Locked 2026-11-28 from sandbox/article-reader.html (600px measure).
  * ====================================================================== */
