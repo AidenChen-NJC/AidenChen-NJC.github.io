@@ -459,16 +459,11 @@ body:has(#toc-bar.open) .theme-toggle { opacity: 0; visibility: hidden; transiti
   opacity: 0.14; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
 }
-.hero-legend {
-  position: absolute; top: 24px; left: 24px; display: grid; gap: 4px; pointer-events: none;
-  font: 12px/1.4 'Inter', system-ui, sans-serif; color: #c9b7bc;
-}
-.hero-legend span::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--c); margin-right: 8px; box-shadow: 0 0 6px var(--c); }
 .hero-caption {
   position: absolute; right: 24px; bottom: 24px; margin: 0; pointer-events: none;
   font: 12px/1.4 'Inter', system-ui, sans-serif; color: #c9b7bc;
 }
-@media (max-width: 720px) { .hero-legend { top: 16px; grid-auto-flow: column; gap: 12px; } .hero-caption { right: 16px; bottom: 16px; } }
+@media (max-width: 720px) { .hero-caption { right: 16px; bottom: 16px; } }
 .hero-cover {
   position: relative; z-index: 2;
   margin-top: -45vh;
@@ -509,6 +504,17 @@ body:has(#toc-bar.open) .theme-toggle { opacity: 0; visibility: hidden; transiti
 
 .builds { max-width: 1160px; margin: 0 auto; padding: 8rem 3.5vw 6rem; }
 .builds-head { margin: 0 0 96px; }
+/* Section dot: same light as the hero pieces (white core, coloured halo). Centred over the essay date column. */
+.sec-dot-col { position: relative; margin-right: 8px; flex: none; }
+.sec-dot { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(circle, rgba(236,236,241,0.6) 0, rgba(var(--c),0.25) 15%, rgba(var(--c),0) 70%); }
+.sec-dot::after { content: ""; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; transform: translate(-50%, -50%); border-radius: 50%; background: rgb(var(--c)); }
+[data-theme="light"] .sec-dot { background: radial-gradient(circle, rgba(var(--c),0.45) 0, rgba(var(--c),0) 70%); }
+[data-theme="light"] .sec-dot::after { box-shadow: 0 0 0 1px rgba(26,21,23,0.25); }
+.start-sub { font-size: 17px; line-height: 1.5; color: var(--ink-soft); margin: 0.6rem 0 0; }
+.start-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.start-card { min-height: 220px; border: 1px dashed color-mix(in srgb, var(--ink) 18%, transparent); border-radius: 14px; }
+@media (max-width: 720px) { .start-grid { grid-template-columns: minmax(0, 1fr); } .start-card { min-height: 140px; } }
 .builds-list { display: grid; gap: 60px; }
 .build-card {
   display: flex;

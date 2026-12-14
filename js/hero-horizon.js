@@ -54,10 +54,6 @@
   const M0 = pieces.length ? Math.min(...pieces.map(p => p.m)) : M1 - 1;
   for (const p of pieces) { p.a = hash(p.title); p.u = D.from + (D.to - D.from) * clamp((p.m + hash(p.title + '.') * 0.9 - M0) / (M1 - M0), 0, 1); }
 
-  const legend = document.createElement('div');
-  legend.className = 'hero-legend';
-  legend.innerHTML = '<span style="--c:#b9a7ff">Essays</span><span style="--c:#ffffff">Builds</span>';
-  card.appendChild(legend);
   const caption = card.querySelector('.hero-caption');
 
   // ---- wanderer ----
@@ -208,7 +204,7 @@
 
   function clip() {
     const m = mobile.matches;
-    if (reduced) { card.style.clipPath = ''; legend.style.left = ''; if (caption) caption.style.right = caption.style.bottom = ''; return; }
+    if (reduced) { card.style.clipPath = ''; if (caption) caption.style.right = caption.style.bottom = ''; return; }
     const p = Math.min(1, Math.max(0, window.scrollY / (m ? CLIP_M.expand : CLIP.expand)));
     const k = Math.pow(1 - p, 3);
     const s = Math.min(1, window.innerWidth / CLIP.refWidth);
@@ -216,7 +212,6 @@
     card.style.clipPath =
       `inset(0px ${(ix * k).toFixed(2)}px ${(ib * k).toFixed(2)}px round ${(CLIP.radius * k).toFixed(2)}px)`;
     const pad = m ? 16 : 24;
-    legend.style.left = `${(ix * k + pad).toFixed(2)}px`;
     if (caption) { caption.style.right = `${(ix * k + pad).toFixed(2)}px`; caption.style.bottom = `${(ib * k + pad).toFixed(2)}px`; }
   }
 
