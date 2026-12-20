@@ -94,7 +94,7 @@
 
 
   /* === Article: contents + previous/next ===
-     Contents list is built from the article's h2s (3+ only). Sits in
+     Contents list is built from the article's h2s (2+ only). Sits in
      the left gutter when there is room, otherwise collapses to a top bar.
      Previous/next is read from the home page's #writing list, so that list
      stays the single source of post order. */
@@ -126,7 +126,7 @@
     function updateToc() {
       const prose = visibleProse();
       const r = prose.getBoundingClientRect();
-      const enough = heads.length >= 3;
+      const enough = heads.length >= 2;
       const roomy = r.left >= 220 + 48;
       const inBody = r.top < window.innerHeight * 0.5 && r.bottom > 200;
       side.style.left = Math.max(16, r.left - 220 - 48) + 'px';

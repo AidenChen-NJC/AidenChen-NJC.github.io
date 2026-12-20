@@ -613,13 +613,14 @@ article:has(> .prose-essay) {
 
 #toc-bar {
   position: fixed; top: 0; left: 0; right: 0; z-index: 30;
-  transform: translateY(-100%); transition: transform 240ms ease;
+  transform: translateY(-100%); visibility: hidden;
+  transition: transform 240ms ease, visibility 0s linear 240ms;
   background: color-mix(in srgb, var(--bg-0) 88%, transparent);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
   font-family: 'Inter', system-ui, sans-serif; font-size: 13px;
 }
-#toc-bar.on { transform: none; }
+#toc-bar.on { transform: none; visibility: visible; transition: transform 240ms ease, visibility 0s; }
 #toc-bar .toc-bar-head {
   width: 100%; display: flex; align-items: center; gap: 12px;
   padding: 14px 24px 14px 20px; color: var(--ink); text-align: left;
