@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Built Is Not Deployed — Aiden Chen</title>
+  <meta name="theme-color" id="theme-color-meta" content="#08070A" />
+  <script>
+    /* Theme resolution: sessionStorage.theme wins; else the OS setting
+       (prefers-color-scheme). First visit does not write storage. */
+    (function () {
+      var stored = null;
+      try { stored = sessionStorage.getItem('theme'); } catch (e) {}
+      var theme = (stored === 'light' || stored === 'dark')
+        ? stored
+        : (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      if (theme === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+        var m = document.getElementById('theme-color-meta');
+        if (m) m.setAttribute('content', '#F0EBE3');
+      }
+    })();
+  </script>
+
+  <meta property="og:title" content="Built Is Not Deployed" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://aidenchen.tw/blog/built-is-not-deployed.html" />
+  <meta property="article:published_time" content="2026-12-20" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/css/tokens.css" />
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><rect width=%2216%22 height=%2216%22 fill=%22%2308070A%22/><text x=%228%22 y=%2212%22 font-family=%22serif%22 font-size=%2212%22 text-anchor=%22middle%22 fill=%22%239B3F4A%22>A</text></svg>" />
+</head>
+
+<body>
+  <div class="preload" id="preload"><span class="preload__dot"></span></div>
+
+  <div class="bg-fallback" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="progress"></div>
+
+  <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme">
+    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+    </svg>
+    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+    </svg>
+  </button>
+
+  <main class="relative z-10">
+    <article class="mx-auto max-w-4xl px-6 md:px-10 pt-24 pb-32">
+
+      <div class="flex items-center justify-between gap-4">
+        <a href="/" class="mono text-[11px] uppercase tracking-[0.3em] text-white/55 hover:text-white transition-colors inline-flex items-center gap-2">
+          <span>←</span> back home
+        </a>
+      </div>
+
+      <header class="mt-16 mb-8">
+        <img class="article-cover" src="/assets/covers/built-is-not-deployed.svg" alt="" width="800" height="450" />
+        <p class="mono text-[11px] uppercase tracking-[0.3em] text-white/50">
+          <span>2026.12</span>
+        </p>
+        <h1 class="article-title text-5xl md:text-6xl mt-5 leading-[1.05]">
+          Built Is Not Deployed
+        </h1>
+        <p class="mt-6 text-white/65 text-lg leading-relaxed">
+          AI commoditizes shipping. Finding the right problem and fitting the fix into a real workflow is the work that&rsquo;s left.
+        </p>
+      </header>
+
+      <hr class="border-white/[0.08] my-8" />
+
+      <div class="prose-essay">
+        <!-- BODY START -->
+
+        <p><strong>TLDR:</strong></p>
+
+        <ul>
+          <li>Everything can be cloned and built into a local version now. The real question now is how it can be embedded into my workflow frictionlessly.</li>
+          <li>The ability to find the right problem is more important than ever. 1) Is this pain point the most painful one? 2) If we solve this, is that of the most value? 3) There are 5 pain points found in this workflow, but can I solve them in one go rather than building 5 different solutions for 5 pain points?</li>
+          <li>Workflow redesign is the by-product of implementing AI solutions, not the goal. We can spawn 100 agents, all of which take different steps to execute user requests, and they fight till the end, leaving the most frictionless, automated, cohesive ones alive. Then the workflow is redesigned.</li>
+        </ul>
+
+        <p>Designing a solution can be roughly broken into two parts: figuring out what is actually needed and shipping the feature. AI commoditizes shipping, so the ability to judge whether this is the right problem to solve is more important than ever.</p>
+
+        <p>I&rsquo;ve built tons of solutions to my everyday problems. A lot of them died and got forgotten for a few reasons.</p>
+
+        <ol>
+          <li>They&rsquo;re full of friction to use, so they create new problems.</li>
+          <li>They don&rsquo;t actually solve my pain points. E.g., I built a dashboard that integrates my Garmin, Strava, and Apple Health data to suggest my workout &amp; running split and diet plan. Turns out, what I actually need is a scheduled reminder that gives me a brief on what today&rsquo;s workout plan and nutrition goal are. One is a whole project; the other is just a Claude scheduled task feature with a few tweaks. A whole different complexity.</li>
+          <li>Existing applications out there probably work better than my products. I built a local version of Wispr Flow with positive feedback loop so it translates my voice better and understand my intent better over time, but Claude Code just has voice mode, and ChatGPT has Skydive, which works frictionlessly. Mine is just enhanced speech-to-text, but Skydive has all the agentic badass features: I speak, and it operates the computer for me.</li>
+        </ol>
+
+        <p>So how to design friction-free solutions, solve real pain points even if the user doesn&rsquo;t know them, and avoid cooking a worse version of an existing product is the real question. I think there are several ways to give yourself clarity.</p>
+
+        <ol>
+          <li>Clarity before shipping. Here are a few mindset reminders and practical tips.
+            <ol>
+              <li>AI has no steerability on its own. You have to be the judge: know your build, know your user journey, know your pain points, and know what the delivery should look like. Write all of that down in AI&rsquo;s context window.</li>
+              <li>It&rsquo;s OK to not know everything when you start building. AI is good at brainstorming. Ask AI to figure out the user journey and all existing pain points, then be the judge of it. Discuss with AI before jumping right into building the product.</li>
+              <li>AI as a critic has diminishing returns. AI can always &ldquo;think of 10 more pain points&rdquo; or &ldquo;add another step to the user journey,&rdquo; but the problems it finds get trivial while the context window swells up like a balloon. Not worth it.</li>
+            </ol>
+          </li>
+          <li>Record when shipping. Record everything.
+            <ol>
+              <li>Your emotions. They imply friction during development, which implies blind spots when calibrating your spec.</li>
+              <li>The changes between version 1 and version 13.
+                <ol>
+                  <li>Changes in the to-do list. Why is the new to-do needed? What&rsquo;s the impact?</li>
+                  <li>Changes in the spec. What was not covered during calibration? How can we improve in the future? It&rsquo;s always good to build a positive feedback loop.</li>
+                  <li>Changes in your bar. You can&rsquo;t find all the misalignment in the spec; some can still only be found after the build. Seeing where these hidden errors live can show you and your AI all the blind spots.</li>
+                </ol>
+              </li>
+            </ol>
+          </li>
+          <li>Test for friction after shipping.
+            <ol>
+              <li>The product can be working, but you still don&rsquo;t want to use it because of the reasons I&rsquo;ve mentioned (friction / failing to solve real problems / being worse than existing products). See where it fails.
+                <ol>
+                  <li>Because of its friction &rarr; integration and optimization.</li>
+                  <li>Because it fails to solve real problems &rarr; you failed at the spec calibration part. Think from first principles to see what the real problem is.</li>
+                  <li>Because it&rsquo;s worse than existing products &rarr; it still works, and a local version is always more customizable than commercial ones, so continue to build on it and it can be a badass product (since successful commercial ones mean there is real product-market fit).</li>
+                </ol>
+              </li>
+            </ol>
+          </li>
+        </ol>
+
+
+        <!-- BODY END -->
+      </div>
+
+
+      <hr class="border-white/[0.08] my-12" />
+
+      <footer class="flex items-center justify-between flex-wrap gap-4">
+        <a href="/" class="mono text-[11px] uppercase tracking-[0.3em] text-white/55 hover:text-white transition-colors">&larr; back home</a>
+        <p class="mono text-[10px] uppercase tracking-[0.3em] text-white/35">&copy; 2026 aiden chen</p>
+      </footer>
+
+    </article>
+  </main>
+  <script src="/js/site.js"></script>
+</body>
+</html>
