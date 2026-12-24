@@ -517,6 +517,11 @@ body:has(#toc-bar.open) .theme-toggle { opacity: 0; visibility: hidden; transiti
 .start-sub { font-size: 17px; line-height: 1.5; color: var(--ink-soft); margin: 0.6rem 0 0; }
 .start-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .start-card { min-height: 220px; border: 1px dashed color-mix(in srgb, var(--ink) 18%, transparent); border-radius: 14px; }
+/* Filled slot: chosen by dragging an essay in the local writer. */
+a.start-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); transition: border-color 200ms ease; }
+a.start-card:hover { border-color: color-mix(in srgb, var(--ink) 28%, transparent); }
+a.start-card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.start-card-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: 18px 20px 20px; }
 @media (max-width: 720px) { .start-grid { grid-template-columns: minmax(0, 1fr); } .start-card { min-height: 140px; } }
 .builds-list { display: grid; gap: 60px; }
 .build-card {
