@@ -165,13 +165,12 @@
         const rows = Array.from(home.querySelectorAll('#writing a.dim-row')).map(a => ({
           href: a.getAttribute('href'),
           title: a.querySelector('h3') ? a.querySelector('h3').innerHTML : '',
-          sum: a.querySelector('p') ? a.querySelector('p').innerHTML : '',
         }));
         const i = rows.findIndex(r => r.href === location.pathname);
         if (i < 0) return;
         const older = rows[i + 1], newer = rows[i - 1];
         const card = (r, cls, en, zhk) => r
-          ? `<a class="${cls}" href="${r.href}"><div class="endnav-k">${zh ? zhk : en}</div><div class="endnav-t">${r.title}</div><div class="endnav-s">${r.sum}</div></a>`
+          ? `<a class="${cls}" href="${r.href}"><div class="endnav-k">${zh ? zhk : en}</div><div class="endnav-t">${r.title}</div></a>`
           : '<span></span>';
         const nav = document.createElement('nav');
         nav.id = 'endnav';
@@ -182,5 +181,55 @@
         if (lastHr) lastHr.parentNode.insertBefore(nav, lastHr);
       })
       .catch(err => console.error('endnav:', err));
+  }
+
+  // ---------- Home: essay folders, ten at a time ----------
+  const folderBar = document.querySelector('.essay-folders');
+  if (folderBar) {
+    const PAGE = 10;
+    const list = document.querySelector('#writing .dim-list');
+    let folder = '', shown = PAGE;
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'essay-more';
+    more.textContent = '···';
+    list.append(more);
+
+    const matching = f => Array.from(list.querySelectorAll('a.dim-row')).filter(a => !f || a.dataset.folder === f);
+    const draw = () => {
+      const rows = matching(folder);
+      const visible = new Set(rows.slice(0, shown));
+      let first = true;
+      list.querySelectorAll('a.dim-row').forEach(a => {
+        a.hidden = !visible.has(a);
+        const line = a.previousElementSibling; // divider above the row
+        if (line) line.hidden = a.hidden || first;
+        if (!a.hidden) first = false;
+      });
+      more.hidden = rows.length <= shown;
+      more.setAttribute('aria-label', `Show more essays, ${rows.length - shown} left`);
+      folderBar.querySelectorAll('[data-folder]').forEach(b => {
+        const n = matching(b.dataset.folder).length;
+        const count = b.querySelector('small') || b.appendChild(document.createElement('small'));
+        count.textContent = n;
+        b.hidden = !n && !window.WRITER; // readers never see an empty folder
+        b.setAttribute('aria-pressed', b.dataset.folder === folder);
+      });
+    };
+    folderBar.addEventListener('click', e => {
+      const b = e.target.closest('[data-folder]');
+      if (!b) return;
+      folder = b.dataset.folder;
+      shown = PAGE;
+      draw();
+    });
+    more.addEventListener('click', () => {
+      const next = matching(folder)[shown];
+      shown += PAGE;
+      draw();
+      next.focus({ preventScroll: true });
+    });
+    window.redrawEssays = draw; // the local writer calls this after moving essays
+    draw();
   }
 })();
